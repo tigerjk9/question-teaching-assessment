@@ -339,9 +339,9 @@ section.band.alt .tabs { background: var(--surface-2); }
   border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2);
 }
 .tab:hover { border-color: var(--key); color: var(--key); }
-.tab[aria-selected="true"] { background: var(--key); border-color: var(--key); color: #fff; }
+.tab[aria-pressed="true"] { background: var(--key); border-color: var(--key); color: #fff; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tab[aria-selected="true"] { color: #17122A; }
+  :root:not([data-theme="light"]) .tab[aria-pressed="true"] { color: #17122A; }
 }
 
 .grid {
@@ -593,6 +593,64 @@ footer.foot .fine {
 </style>
 <style>
 /* ============================================================
+   쓰기 편의 — 검색 상태 안내, 이미지 로딩·실패, 포커스 링, 터치 크기
+   ============================================================ */
+[role="button"][tabindex]:focus-visible { outline: 3px solid var(--key); outline-offset: 3px; border-radius: 12px; }
+.slide-search-label { display: block; margin: 4px 0 8px; }
+.slide-search {
+  box-sizing: border-box; width: 100%; padding: 12px 16px; margin-bottom: 10px;
+  border: 1px solid #8C80B4; border-radius: 12px; font: inherit; background: #fff; color: var(--ink);
+}
+.slide-search:focus-visible { border-color: var(--key); }
+.slide-status { margin: 0 0 16px; font-size: 14px; color: var(--ink-2); min-height: 1.5em; }
+.slide-status b { color: var(--key); }
+.slide-empty[hidden] { display: none; }
+.slide-empty {
+  margin: 0 0 20px; padding: 28px 20px; border: 1px dashed #8C80B4; border-radius: 14px;
+  background: var(--lav-soft); text-align: center;
+}
+.slide-empty p { margin: 0 0 14px; font-weight: 700; }
+.slide-empty .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.slide-empty button {
+  min-height: 44px; padding: 10px 18px; border-radius: 99px; border: 1px solid var(--key);
+  background: #fff; color: var(--key); font: inherit; font-weight: 700; cursor: pointer;
+}
+.slide-empty button.primary { background: var(--key); color: #fff; }
+/* 썸네일을 못 불러오면 번호가 든 빈 칸 */
+.thumb.img-fail img { visibility: hidden; }
+.thumb.img-fail::after {
+  content: attr(data-fail); position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16/9;
+  display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px;
+  border: 1px dashed #8C80B4; border-radius: 11px; background: var(--lav-soft);
+  color: var(--ink-2); font-size: 13px; font-weight: 700;
+}
+/* 라이트박스 — 불러오는 중·실패 안내 */
+.lb-state[hidden] { display: none; }
+.lb-state {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3;
+  max-width: min(88%, 420px); padding: 16px 20px; border-radius: 14px; text-align: center;
+  background: rgba(20,14,28,.9); color: #fff; border: 1px solid rgba(255,255,255,.22);
+  font-size: 14.5px; line-height: 1.55;
+}
+.lb-state .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.lb-state button, .lb-state a {
+  min-height: 44px; display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 99px;
+  border: 1px solid rgba(255,255,255,.5); background: transparent; color: #fff; font: inherit;
+  font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.lb-stage.is-loading img { opacity: .35; }
+.lb-stage.is-failed img { visibility: hidden; }
+/* 비밀번호 오류 칸 강조 */
+.gate input[aria-invalid="true"] { border-color: var(--magenta); box-shadow: 0 0 0 2px rgba(161,42,102,.18); }
+@media (max-width: 560px) {
+  .role-seg button { min-height: 40px; }
+}
+@media print {
+  .slide-search-label, .slide-search, .slide-status, .slide-empty { display: none !important; }
+}
+</style>
+<style>
+/* ============================================================
    보기 모드 — 수강자용 / 강의자용, 강사 전용 자료
    기존 색 토큰(--key, --surface, --rule …)을 그대로 쓴다.
    ============================================================ */
@@ -608,9 +666,9 @@ footer.foot .fine {
   padding: 6px 13px; border-radius: 99px; white-space: nowrap;
   display: inline-flex; align-items: center; gap: 5px;
 }
-.role-seg button[aria-selected="true"] { background: var(--key); color: #fff; }
+.role-seg button[aria-pressed="true"] { background: var(--key); color: #fff; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .role-seg button[aria-selected="true"] { color: #17122A; }
+  :root:not([data-theme="light"]) .role-seg button[aria-pressed="true"] { color: #17122A; }
 }
 .role-seg .lock { font-size: 11px; opacity: .85; }
 @media (max-width: 560px) { .role-seg button { padding: 6px 11px; font-size: 12px; } }
@@ -939,9 +997,9 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
 <header class="topbar">
   <div class="wrap">
     <span class="topbar-title">질문 중심 수업과 서·논술형 평가</span>
-    <div class="role-seg" role="tablist" aria-label="보기 모드">
-      <button type="button" data-role="learner" role="tab" aria-selected="true">수강자용</button>
-      <button type="button" data-role="instructor" role="tab" aria-selected="false">강의자용 <span class="lock" aria-hidden="true">🔒</span></button>
+    <div class="role-seg" role="group" aria-label="보기 모드">
+      <button type="button" data-role="learner" aria-pressed="true">수강자용</button>
+      <button type="button" data-role="instructor" aria-pressed="false">강의자용 <span class="lock" aria-hidden="true">🔒</span></button>
     </div>
     <nav class="topbar-nav" aria-label="바로가기">
         <a href="#instructor" class="nav-instr">강사 자료</a>
@@ -1175,12 +1233,20 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
       <h2>130장 발표 슬라이드</h2>
       <p>화면을 누르면 확대됩니다. 좌우 화살표 키 또는 화면을 좌우로 밀어 넘기고, Esc 키로 닫을 수 있습니다.</p>
     </div>
-    <div class="tabs" role="tablist" aria-label="장 고르기">
+    <div class="tabs" role="group" aria-label="장 고르기">
       
-<button class="tab" type="button" data-part="all" aria-selected="true">전체 130장</button>      <button class="tab" type="button" data-part="ch1" aria-selected="false">01 · 왜 질문인가</button>      <button class="tab" type="button" data-part="ch2" aria-selected="false">02 · 질문 초점·생성</button>      <button class="tab" type="button" data-part="ch3" aria-selected="false">03 · 개선·우선순위·활용</button>      <button class="tab" type="button" data-part="ch4" aria-selected="false">04 · 평가의 이해·설계</button>      <button class="tab" type="button" data-part="ch5" aria-selected="false">05 · 평가 유형</button>      <button class="tab" type="button" data-part="ch6" aria-selected="false">06 · 문항 개발·마무리</button>
+<button class="tab" type="button" data-part="all" aria-pressed="true">전체 130장</button>      <button class="tab" type="button" data-part="ch1" aria-pressed="false">01 · 왜 질문인가</button>      <button class="tab" type="button" data-part="ch2" aria-pressed="false">02 · 질문 초점·생성</button>      <button class="tab" type="button" data-part="ch3" aria-pressed="false">03 · 개선·우선순위·활용</button>      <button class="tab" type="button" data-part="ch4" aria-pressed="false">04 · 평가의 이해·설계</button>      <button class="tab" type="button" data-part="ch5" aria-pressed="false">05 · 평가 유형</button>      <button class="tab" type="button" data-part="ch6" aria-pressed="false">06 · 문항 개발·마무리</button>
     </div>
-    <label for="slideSearch" style="display:block;margin:4px 0 8px">슬라이드 제목·장 검색</label>
-    <input id="slideSearch" type="search" placeholder="검색어를 입력하세요" style="box-sizing:border-box;width:100%;padding:12px 16px;margin-bottom:20px;border:1px solid #b6accf;border-radius:12px;font:inherit">
+    <label for="slideSearch" class="slide-search-label">슬라이드 제목·장 검색</label>
+    <input id="slideSearch" class="slide-search" type="search" placeholder="검색어나 슬라이드 번호(예: 57)를 입력하세요" aria-describedby="slideStatus">
+    <p class="slide-status" id="slideStatus" role="status" aria-live="polite"></p>
+    <div class="slide-empty" id="slideEmpty" hidden>
+      <p id="slideEmptyMsg">찾는 슬라이드가 없습니다.</p>
+      <div class="acts">
+        <button type="button" class="primary" id="slideAllParts" hidden>전체 130장에서 찾기</button>
+        <button type="button" id="slideClear">검색 지우기</button>
+      </div>
+    </div>
     <div class="grid" id="grid">
 <figure class="thumb" data-part="ch1" data-index="0" role="button" tabindex="0" style="--pc:#6356A2" data-search="01 · 왜 질문인가 생각의 힘을 키우는 질문 중심 수업의 실제 — 질문으로 가르치고, 질문으로 배우기" aria-label="슬라이드 1 생각의 힘을 키우는 질문 중심 수업의 실제 — 질문으로 가르치고, 질문으로 배우기 크게 보기"><img src="assets/thumbs/s1.webp" width="520" height="293" loading="lazy" decoding="async" alt="슬라이드 1 — 생각의 힘을 키우는 질문 중심 수업의 실제 — 질문으로 가르치고, 질문으로 배우기"><figcaption><span class="num">1</span><span class="cap">생각의 힘을 키우는 질문 중심 수업의 실제 — 질문으로 가르치고, 질문으로 배우기</span></figcaption></figure>
 <figure class="thumb" data-part="ch1" data-index="1" role="button" tabindex="0" style="--pc:#6356A2" data-search="01 · 왜 질문인가 목차 — 왜 질문인가요? · 질문으로 배워라 · 질문으로 가르쳐라 · 그래서, 질문입니다!" aria-label="슬라이드 2 목차 — 왜 질문인가요? · 질문으로 배워라 · 질문으로 가르쳐라 · 그래서, 질문입니다! 크게 보기"><img src="assets/thumbs/s2.webp" width="520" height="293" loading="lazy" decoding="async" alt="슬라이드 2 — 목차 — 왜 질문인가요? · 질문으로 배워라 · 질문으로 가르쳐라 · 그래서, 질문입니다!"><figcaption><span class="num">2</span><span class="cap">목차 — 왜 질문인가요? · 질문으로 배워라 · 질문으로 가르쳐라 · 그래서, 질문입니다!</span></figcaption></figure>
@@ -1360,6 +1426,13 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
     <button class="lb-nav lb-prev" id="lbPrev" aria-label="이전 슬라이드">‹</button>
     <img id="lbImg" alt="">
     <button class="lb-nav lb-next" id="lbNext" aria-label="다음 슬라이드">›</button>
+    <div class="lb-state" id="lbState" role="status" aria-live="polite" hidden>
+      <span id="lbStateMsg">슬라이드를 불러오는 중입니다…</span>
+      <div class="acts" id="lbStateActs" hidden>
+        <button type="button" id="lbRetry">다시 시도</button>
+        <a id="lbStateOpen" href="#" target="_blank" rel="noopener">새 탭에서 열기</a>
+      </div>
+    </div>
     <div class="lb-video" id="lbVideo" style="display:none"><b>영상 슬라이드</b> · 이 슬라이드에는 영상이 들어갑니다. 공유용 웹에서는 재생되지 않으니 실제 발표에서 시청하세요.</div>
   </div>
   <div class="lb-foot">
@@ -1398,8 +1471,8 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
     <p>강의자용 자료는 비밀번호가 필요합니다. 수강자용은 비밀번호 없이 바로 볼 수 있습니다.</p>
     <form class="field" id="gateForm">
       <label for="gateInput">비밀번호</label>
-      <input type="password" id="gateInput" autocomplete="off" placeholder="비밀번호를 입력하세요">
-      <p class="err" id="gateErr">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
+      <input type="password" id="gateInput" autocomplete="off" placeholder="비밀번호를 입력하세요" aria-describedby="gateErr">
+      <p class="err" id="gateErr" role="alert">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
       <button type="submit" class="go">입장하기</button>
     </form>
     <button type="button" class="cancel" id="gateCancel">수강자용으로 돌아가기</button>
@@ -1421,6 +1494,65 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
 </div>
 
 <script src="assets/vendor/qrcode.js"></script>
+<script>
+/* ============================================================
+   공통 창(모달) 도우미 — 라이트박스·QR·비밀번호·일정표·설문 QR이 함께 쓴다.
+   열 때: 스크롤 잠금(겹쳐 열려도 마지막 창을 닫을 때 풀림), 첫 포커스.
+   열린 동안: Tab/Shift+Tab이 창 밖으로 빠지지 않게 가둔다.
+   닫을 때: 창을 연 버튼으로 포커스를 돌려준다.
+   ============================================================ */
+window.qtaModal = (function () {
+  "use strict";
+  var stack = [];
+  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function focusables(el) {
+    return Array.prototype.filter.call(el.querySelectorAll(FOCUSABLE), function (n) {
+      return n.offsetParent !== null || n.getClientRects().length > 0;
+    });
+  }
+  function lock() { document.body.style.overflow = stack.length ? "hidden" : ""; }
+
+  function open(el, first) {
+    if (!el || isOpen(el)) return;
+    var from = document.activeElement;
+    stack.push({ el: el, from: from && from !== document.body ? from : null });
+    el.classList.add("is-open");
+    lock();
+    var target = first || focusables(el)[0];
+    if (target) setTimeout(function () { if (isOpen(el)) target.focus(); }, 30);
+  }
+  function close(el) {
+    for (var i = stack.length - 1; i >= 0; i--) {
+      if (stack[i].el === el) {
+        var from = stack[i].from;
+        stack.splice(i, 1);
+        el.classList.remove("is-open");
+        lock();
+        if (from && document.contains(from)) { try { from.focus({ preventScroll: true }); } catch (e) { from.focus(); } }
+        return;
+      }
+    }
+    el.classList.remove("is-open");
+    lock();
+  }
+  function isOpen(el) { return !!el && el.classList.contains("is-open"); }
+  function anyOpen() { return stack.length > 0; }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || !stack.length) return;
+    var top = stack[stack.length - 1].el;
+    var list = focusables(top);
+    if (!list.length) { e.preventDefault(); return; }
+    var firstEl = list[0], lastEl = list[list.length - 1];
+    var inside = top.contains(document.activeElement);
+    if (e.shiftKey && (document.activeElement === firstEl || !inside)) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && (document.activeElement === lastEl || !inside)) { e.preventDefault(); firstEl.focus(); }
+  });
+
+  return { open: open, close: close, isOpen: isOpen, anyOpen: anyOpen };
+})();
+</script>
 <script>
 (function () {
   "use strict";
@@ -1535,8 +1667,8 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
 
   /* QR 전체화면 — 강의장 프로젝터에 띄우는 용도 */
   var qrFull = document.getElementById("qrFull");
-  function openQrFull() { qrFull.classList.add("is-open"); document.body.style.overflow = "hidden"; }
-  function closeQrFull() { qrFull.classList.remove("is-open"); document.body.style.overflow = ""; }
+  function openQrFull() { qtaModal.open(qrFull, document.getElementById("qrFullClose")); }
+  function closeQrFull() { qtaModal.close(qrFull); }
   Array.prototype.forEach.call(document.querySelectorAll("[data-qr-open]"), function (b) {
     b.addEventListener("click", openQrFull);
   });
@@ -1551,26 +1683,80 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
   var figures = Array.prototype.slice.call(document.querySelectorAll(".thumb"));
   var visible = figures.slice();
 
+  var searchIn   = document.getElementById("slideSearch");
+  var statusEl   = document.getElementById("slideStatus");
+  var emptyEl    = document.getElementById("slideEmpty");
+  var emptyMsg   = document.getElementById("slideEmptyMsg");
+  var allPartsBt = document.getElementById("slideAllParts");
+
+  /* 썸네일을 못 불러오면 번호가 든 빈 칸으로 바꾼다 */
+  figures.forEach(function (f) {
+    var img = f.querySelector("img");
+    var n = parseInt(f.dataset.index, 10) + 1;
+    f.setAttribute("data-fail", "슬라이드 " + n + " · 미리보기를 불러오지 못했습니다");
+    if (!img) return;
+    var fail = function () { f.classList.add("img-fail"); };
+    img.addEventListener("error", fail);
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) fail();
+  });
+
+  function partLabel(part) {
+    for (var i = 0; i < tabs.length; i++) if (tabs[i].dataset.part === part) return tabs[i].textContent.trim();
+    return "";
+  }
+
   var activePart = "all";
   function applyFilter(part) {
     activePart = part;
-    var query = document.getElementById("slideSearch").value.trim().toLowerCase();
+    var raw = searchIn.value.trim();
+    var query = raw.toLowerCase();
+    /* 숫자만 넣으면 그 번호의 슬라이드도 찾는다 */
+    var num = /^\d{1,3}$/.test(raw) ? parseInt(raw, 10) : 0;
     visible = [];
+    var hitsAllParts = 0;
     figures.forEach(function (f) {
-      var hit = (part === "all" || f.dataset.part === part) && (!query || f.dataset.search.toLowerCase().includes(query));
+      var textHit = !query || f.dataset.search.toLowerCase().includes(query) ||
+        (num > 0 && parseInt(f.dataset.index, 10) + 1 === num);
+      if (textHit) hitsAllParts++;
+      var hit = (part === "all" || f.dataset.part === part) && textHit;
       f.style.display = hit ? "" : "none";
       if (hit) visible.push(f);
     });
     tabs.forEach(function (t) {
-      t.setAttribute("aria-selected", String(t.dataset.part === part));
+      t.setAttribute("aria-pressed", String(t.dataset.part === part));
     });
+
+    /* 지금 무엇이 걸려 있는지, 몇 장이 보이는지 알려 준다 */
+    var where = part === "all" ? "전체" : partLabel(part);
+    if (!raw) {
+      statusEl.textContent = part === "all" ? "" : where + " · " + visible.length + "장";
+    } else {
+      statusEl.innerHTML = "";
+      statusEl.appendChild(document.createTextNode(where + "에서 ‘" + raw + "’ 검색 · "));
+      var b = document.createElement("b"); b.textContent = visible.length + "장";
+      statusEl.appendChild(b);
+    }
+    var none = visible.length === 0;
+    emptyEl.hidden = !none;
+    if (none) {
+      var inOthers = part !== "all" && hitsAllParts > 0;
+      emptyMsg.textContent = inOthers
+        ? "‘" + raw + "’에 맞는 슬라이드가 이 장에는 없습니다. 다른 장에 " + hitsAllParts + "장 있습니다."
+        : "‘" + raw + "’에 맞는 슬라이드가 없습니다. 다른 낱말이나 슬라이드 번호로 찾아 보세요.";
+      allPartsBt.hidden = !inOthers;
+      allPartsBt.textContent = "전체 130장에서 찾기 (" + hitsAllParts + "장)";
+    }
   }
 
   tabs.forEach(function (t) {
     t.addEventListener("click", function () { applyFilter(t.dataset.part); });
   });
 
-  document.getElementById("slideSearch").addEventListener("input", function () { applyFilter(activePart); });
+  searchIn.addEventListener("input", function () { applyFilter(activePart); });
+  document.getElementById("slideClear").addEventListener("click", function () {
+    searchIn.value = ""; applyFilter(activePart); searchIn.focus();
+  });
+  allPartsBt.addEventListener("click", function () { applyFilter("all"); searchIn.focus(); });
 
   /* 여정 카드 → 그 파트만 걸러 놓고 갤러리로 내려보낸다 */
   Array.prototype.forEach.call(document.querySelectorAll("[data-jump]"), function (card) {
@@ -1589,8 +1775,53 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
   var lbNext  = document.getElementById("lbNext");
   var lbOpen  = document.getElementById("lbOpen");
   var lbVideo = document.getElementById("lbVideo");
-  var lastFocus = null;
+  var lbStage = document.getElementById("lbStage");
+  var lbState = document.getElementById("lbState");
+  var lbStateMsg = document.getElementById("lbStateMsg");
+  var lbStateActs = document.getElementById("lbStateActs");
+  var lbStateOpen = document.getElementById("lbStateOpen");
   var cursor = 0;
+  var loadTimer = null;
+  var preloaded = {};
+
+  function setLbState(kind) {
+    clearTimeout(loadTimer);
+    lbStage.classList.toggle("is-loading", kind === "loading");
+    lbStage.classList.toggle("is-failed", kind === "failed");
+    if (kind === "loading") {
+      /* 금방 뜨는 이미지에는 안내를 띄우지 않는다 — 0.25초가 넘을 때만 */
+      lbState.hidden = true;
+      loadTimer = setTimeout(function () {
+        lbStateMsg.textContent = "슬라이드를 불러오는 중입니다…";
+        lbStateActs.hidden = true;
+        lbState.hidden = false;
+      }, 250);
+    } else if (kind === "failed") {
+      lbStateMsg.textContent = "슬라이드 이미지를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
+      lbStateActs.hidden = false;
+      lbStateOpen.href = lbOpen.href;
+      lbState.hidden = false;
+    } else {
+      lbState.hidden = true;
+    }
+  }
+  lbImg.addEventListener("load", function () { if (lbImg.getAttribute("src")) setLbState("ok"); });
+  lbImg.addEventListener("error", function () { if (lbImg.getAttribute("src")) setLbState("failed"); });
+  document.getElementById("lbRetry").addEventListener("click", function () {
+    var src = lbImg.getAttribute("src");
+    if (!src) return;
+    setLbState("loading");
+    lbImg.src = src.split("?")[0] + "?retry=" + Date.now();
+  });
+
+  /* 앞뒤 슬라이드를 미리 받아 두면 연수장 와이파이에서도 넘기기가 덜 끊긴다 */
+  function preload(i) {
+    if (i < 0 || i >= visible.length) return;
+    var url = SLIDES[parseInt(visible[i].dataset.index, 10)].full;
+    if (preloaded[url]) return;
+    preloaded[url] = true;
+    var im = new Image(); im.decoding = "async"; im.src = url;
+  }
 
   function show(i) {
     if (i < 0 || i >= visible.length) return;
@@ -1598,7 +1829,12 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
     var fig = visible[i];
     var idx = parseInt(fig.dataset.index, 10);
     var s = SLIDES[idx];
-    lbImg.src = s.full;
+    if (lbImg.getAttribute("src") !== s.full) {
+      setLbState("loading");
+      lbImg.src = s.full;
+      if (lbImg.complete && lbImg.naturalWidth > 0) setLbState("ok");
+    }
+    preload(i + 1); preload(i - 1);
     lbImg.alt = "슬라이드 " + s.n + (s.title ? " — " + s.title : "");
     lbCount.textContent = s.n + " / " + SLIDES.length;
     lbTitle.textContent = s.title || "";
@@ -1609,18 +1845,15 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
   }
 
   function openLb(i) {
-    lastFocus = document.activeElement;
-    lb.classList.add("is-open");
-    document.body.style.overflow = "hidden";
+    if (i < 0) return;
     show(i);
-    document.getElementById("lbClose").focus();
+    qtaModal.open(lb, document.getElementById("lbClose"));
   }
 
   function closeLb() {
-    lb.classList.remove("is-open");
-    document.body.style.overflow = "";
+    qtaModal.close(lb);
     lbImg.removeAttribute("src");
-    if (lastFocus) lastFocus.focus();
+    setLbState("ok");
   }
 
   figures.forEach(function (f) {
@@ -1656,15 +1889,19 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
       return;
     }
     if (lb.classList.contains("is-open")) {
+      /* 발표 습관대로 Space는 다음 장. 실패 안내의 '다시 시도'·'새 탭에서 열기'에서만 버튼 동작을 살린다 */
+      var ae = document.activeElement;
+      var onCtl = !!ae && (ae.id === "lbRetry" || ae.id === "lbStateOpen");
       if (e.key === "Escape") closeLb();
-      else if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(cursor + 1); }
+      else if (e.key === "ArrowRight" || (e.key === " " && !onCtl)) { e.preventDefault(); show(cursor + 1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); show(cursor - 1); }
       else if (e.key === "Home") { e.preventDefault(); show(0); }
       else if (e.key === "End") { e.preventDefault(); show(visible.length - 1); }
       return;
     }
     var t = e.target.tagName;
-    if (t === "INPUT" || t === "TEXTAREA") return;
+    if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || e.target.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || qtaModal.anyOpen()) return;
     if (e.key === "q" || e.key === "Q" || e.key === "ㅂ") openQrFull();
   });
 
@@ -1701,23 +1938,26 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
     var instr = role === "instructor";
     body.classList.toggle("is-instructor", instr);
     segBtns.forEach(function (b) {
-      b.setAttribute("aria-selected", String(b.dataset.role === role));
+      b.setAttribute("aria-pressed", String(b.dataset.role === role));
     });
   }
   function gotoInstr() {
     if (instrSection) instrSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function openGate() {
-    gate.classList.add("is-open");
+  var gateErr = document.getElementById("gateErr");
+  var GATE_ERR_TEXT = gateErr.textContent;
+  function clearGateErr() {
     gate.classList.remove("has-err");
+    gateInput.removeAttribute("aria-invalid");
+  }
+  function openGate() {
+    clearGateErr();
     gateInput.value = "";
-    body.style.overflow = "hidden";
-    setTimeout(function () { gateInput.focus(); }, 30);
+    qtaModal.open(gate, gateInput);
   }
   function closeGate() {
-    gate.classList.remove("is-open");
-    body.style.overflow = "";
+    qtaModal.close(gate);
   }
 
   segBtns.forEach(function (b) {
@@ -1740,10 +1980,14 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
       gotoInstr();
     } else {
       gate.classList.add("has-err");
+      gateInput.setAttribute("aria-invalid", "true");
+      /* 문구를 다시 써 넣어야 화면 읽기 프로그램이 매번 읽어 준다 */
+      gateErr.textContent = "";
+      setTimeout(function () { gateErr.textContent = GATE_ERR_TEXT; }, 30);
       gateInput.select();
     }
   });
-  gateInput.addEventListener("input", function () { gate.classList.remove("has-err"); });
+  gateInput.addEventListener("input", clearGateErr);
   gateCancel.addEventListener("click", function () { closeGate(); setRole("learner"); });
   gate.addEventListener("click", function (e) { if (e.target === gate) { closeGate(); setRole(unlocked() ? "instructor" : "learner"); } });
 
@@ -1762,12 +2006,10 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
       clone.removeAttribute("id");
       schedBody.appendChild(clone);
     }
-    schedModal.classList.add("is-open");
-    body.style.overflow = "hidden";
+    qtaModal.open(schedModal, document.getElementById("schedClose"));
   }
   function closeSched() {
-    schedModal.classList.remove("is-open");
-    body.style.overflow = "";
+    qtaModal.close(schedModal);
   }
 
   var zoomBtn = document.getElementById("schedZoom");
@@ -1904,8 +2146,8 @@ table.sched caption { text-align: left; font-size: 12.5px; color: var(--ink-3); 
   });
 
   /* 프로젝터에 크게 띄우기 */
-  function openSurveyFull() { surveyFull.classList.add("is-open"); body.style.overflow = "hidden"; }
-  function closeSurveyFull() { surveyFull.classList.remove("is-open"); body.style.overflow = ""; }
+  function openSurveyFull() { qtaModal.open(surveyFull, document.getElementById("surveyFullClose")); }
+  function closeSurveyFull() { qtaModal.close(surveyFull); }
   var sBig = document.getElementById("surveyBig");
   if (sBig) sBig.addEventListener("click", openSurveyFull);
   document.getElementById("surveyFullClose").addEventListener("click", closeSurveyFull);
